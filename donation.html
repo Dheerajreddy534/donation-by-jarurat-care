@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Jarurat Care – Donation Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at top left, #e0f7fa, #fff3e0);
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --accent: #00bfa5;
+      --accent-dark: #00897b;
+      --text-main: #1b2833;
+      --text-muted: #5f6f7b;
+      --border-soft: rgba(255, 255, 255, 0.8);
+      --shadow-soft: 0 18px 40px rgba(0, 0, 0, 0.12);
+      --radius-xl: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .page-wrapper {
+      width: 100%;
+      max-width: 1100px;
+      background: rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(14px);
+      border-radius: 28px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      padding: 20px 28px 10px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00bfa5, #ffb74d);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
+      position: relative;
+      overflow: hidden;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+    }
+
+    .logo-circle::before {
+      content: "JC";
+      position: relative;
+      z-index: 2;
+    }
+
+    .logo-glow {
+      position: absolute;
+      width: 80%;
+      height: 80%;
+      border-radius: 50%;
+      background: radial-gradient(circle at top left, rgba(255, 255, 255, 0.7), transparent 60%);
+      mix-blend-mode: screen;
+      z-index: 1;
+    }
+
+    .title {
+      font-size: 1.45rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(0, 0, 0, 0.04);
+      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4caf50;
+      box-shadow: 0 0 0 6px rgba(76, 175, 80, 0.25);
+    }
+
+    .btn-primary {
+      border: none;
+      cursor: pointer;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #00bfa5, #26c6da);
+      color: white;
+      font-size: 0.78rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 20px rgba(0, 191, 165, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 26px rgba(0, 191, 165, 0.55);
+      opacity: 0.95;
+    }
+
+    .btn-primary span.icon {
+      font-size: 1.1rem;
+    }
+
+    /* Content */
+    .content {
+      padding: 18px 24px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Summary cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-xl);
+      padding: 14px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.05);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 191, 165, 0.25), transparent);
+      top: -30px;
+      right: -30px;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .card-label {
+      font-size: 0.72rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .card-value {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .card-value span.currency {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .card-meta {
+      font-size: 0.72rem;
+      color: var(--accent-dark);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(200, 230, 201, 0.6);
+    }
+
+    /* Main grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    /* Chart card */
+    .chart-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      padding: 14px 16px 16px 16px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chart-card::before {
+      content: "";
+      position: absolute;
+      width: 130px;
+      height: 130px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.7), transparent 60%);
+      bottom: -60px;
+      left: -40px;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .section-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .chart-wrapper {
+      position: relative;
+      width: 100%;
+      height: 220px;
+    }
+
+    /* Table card */
+    .table-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      padding: 14px 16px 10px 16px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 260px;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      overflow-y: auto;
+      border-radius: 14px;
+      border: 1px solid rgba(0, 0, 0, 0.03);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    thead {
+      background: rgba(224, 242, 241, 0.95);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    th,
+    td {
+      padding: 8px 10px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      font-weight: 600;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    tbody tr:hover {
+      background: rgba(224, 242, 241, 0.9);
+    }
+
+    .tag {
+      padding: 3px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      background: rgba(255, 255, 255, 0.95);
+    }
+
+    .tag-small {
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(129, 199, 132, 0.18);
+      color: #2e7d32;
+      border: 1px solid rgba(129, 199, 132, 0.7);
+    }
+
+    /* Footer note */
+    .footer-note {
+      margin-top: 2px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-align: right;
+      opacity: 0.9;
+    }
+
+    /* Responsive */
+    @media (max-width: 840px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .header-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .page-wrapper {
+        border-radius: 20px;
+      }
+      body {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-left">
+        <div class="logo-circle">
+          <div class="logo-glow"></div>
+        </div>
+        <div>
+          <div class="title">Jarurat Care – Donations</div>
+          <div class="subtitle">
+            Track how every rupee from donors across India powers Jarurat Care.
+          </div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="pill">
+          <span class="pill-dot"></span>
+          Jarurat Care · Demo data
+        </div>
+        <button class="btn-primary" id="simulate-btn">
+          <span class="icon">➕</span>
+          Simulate New Donation
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <main class="content">
+      <!-- SUMMARY CARDS -->
+      <section class="summary-grid">
+        <div class="card">
+          <div class="card-label">Total Donations Received</div>
+          <div class="card-value">
+            <span class="currency">₹</span>
+            <span id="total-donations">0</span>
+          </div>
+          <div class="card-meta" id="total-donations-meta">
+            ↑ +0 from latest donation
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Number of Donors</div>
+          <div class="card-value">
+            <span id="unique-donors">0</span>
+          </div>
+          <div class="card-meta">
+            👥 Includes new & returning supporters
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Average Donation</div>
+          <div class="card-value">
+            <span class="currency">₹</span>
+            <span id="avg-donation">0</span>
+          </div>
+          <div class="card-meta">
+            🌱 Every contribution strengthens Jarurat Care
+          </div>
+        </div>
+      </section>
+
+      <!-- MAIN GRID -->
+      <section class="main-grid">
+        <!-- CHART -->
+        <div class="chart-card">
+          <div>
+            <div class="section-title">Monthly Donation Trend</div>
+            <div class="section-subtitle">
+              Total donations received per month (Jarurat Care – sample data).
+            </div>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="donationChart"></canvas>
+          </div>
+        </div>
+
+        <!-- TABLE -->
+        <div class="table-card">
+          <div>
+            <div class="section-title">Recent Donations</div>
+            <div class="section-subtitle">
+              Latest contributions from Jarurat Care well-wishers (dummy records).
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Donor Name</th>
+                  <th>Amount (₹)</th>
+                  <th>Date</th>
+                  <th>Campaign</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="donation-table-body">
+                <!-- Filled by JS -->
+              </tbody>
+            </table>
+          </div>
+          <div class="footer-note">
+            Data is randomly generated for Jarurat Care dashboard demo only.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Dummy monthly data for chart (in ₹)
+    const monthLabels = [
+      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    ];
+
+    const monthlyDonations = [15000, 19000, 16000, 22500, 28500, 34000, 31000, 37500, 34500, 41000, 39500, 47000];
+
+    // Indian-style donor names & campaigns
+    let donations = [
+      { name: "Aarav Sharma", amount: 1500, date: "2025-12-02", campaign: "Girl Child Education", status: "Completed" },
+      { name: "Priya Singh", amount: 2500, date: "2025-12-01", campaign: "Healthcare Support", status: "Completed" },
+      { name: "Rahul Verma", amount: 1000, date: "2025-11-29", campaign: "Ration Kits", status: "Completed" },
+      { name: "Ananya Gupta", amount: 3200, date: "2025-11-28", campaign: "Flood Relief", status: "Completed" },
+      { name: "Vikram Rao", amount: 800, date: "2025-11-27", campaign: "Old Age Care", status: "Completed" },
+      { name: "Neha Patel", amount: 2200, date: "2025-11-25", campaign: "School Supplies", status: "Completed" }
+    ];
+
+    const indianNames = [
+      "Ravi Kumar",
+      "Sneha Reddy",
+      "Mohit Joshi",
+      "Pooja Nair",
+      "Aditya Mehta",
+      "Simran Kaur",
+      "Arjun Yadav",
+      "Ishita Desai",
+      "Kunal Chatterjee",
+      "Meera Pillai",
+      "Farhan Ali",
+      "Radhika Iyer"
+    ];
+
+    const campaigns = [
+      "Girl Child Education",
+      "Healthcare Support",
+      "Ration Kits",
+      "Flood Relief",
+      "Old Age Care",
+      "School Supplies",
+      "Winter Blanket Drive",
+      "Nutritional Support"
+    ];
+
+    function formatINR(value) {
+      return value.toLocaleString("en-IN", {
+        maximumFractionDigits: 0
+      });
+    }
+
+    function updateSummary() {
+      const total = donations.reduce((sum, d) => sum + d.amount, 0);
+      const donorSet = new Set(donations.map(d => d.name));
+      const avg = donations.length ? total / donations.length : 0;
+
+      document.getElementById("total-donations").textContent = formatINR(total);
+      document.getElementById("unique-donors").textContent = donorSet.size;
+      document.getElementById("avg-donation").textContent = formatINR(Math.round(avg));
+
+      const latest = donations[0];
+      document.getElementById("total-donations-meta").textContent =
+        latest
+          ? `↑ +₹${formatINR(latest.amount)} from latest donation`
+          : "No donations yet";
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("donation-table-body");
+      tbody.innerHTML = "";
+
+      const latestDonations = [...donations]
+        .sort((a, b) => (b.date > a.date ? 1 : -1))
+        .slice(0, 8);
+
+      latestDonations.forEach(d => {
+        const tr = document.createElement("tr");
+
+        const tdName = document.createElement("td");
+        tdName.textContent = d.name;
+
+        const tdAmount = document.createElement("td");
+        tdAmount.textContent = formatINR(d.amount);
+
+        const tdDate = document.createElement("td");
+        tdDate.textContent = d.date;
+
+        const tdCampaign = document.createElement("td");
+        const campaignTag = document.createElement("span");
+        campaignTag.className = "tag";
+        campaignTag.textContent = d.campaign;
+        tdCampaign.appendChild(campaignTag);
+
+        const tdStatus = document.createElement("td");
+        const statusTag = document.createElement("span");
+        statusTag.className = "tag-small";
+        statusTag.textContent = d.status;
+        tdStatus.appendChild(statusTag);
+
+        tr.appendChild(tdName);
+        tr.appendChild(tdAmount);
+        tr.appendChild(tdDate);
+        tr.appendChild(tdCampaign);
+        tr.appendChild(tdStatus);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    let donationChart;
+
+    function initChart() {
+      const ctx = document.getElementById("donationChart").getContext("2d");
+
+      donationChart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: monthLabels,
+          datasets: [
+            {
+              label: "Total Donations (₹)",
+              data: monthlyDonations,
+              tension: 0.35,
+              fill: true,
+              borderWidth: 2,
+              pointRadius: 3,
+              pointHoverRadius: 5,
+              borderColor: "#00bfa5",
+              backgroundColor: "rgba(0, 191, 165, 0.18)",
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function (context) {
+                  const value = context.parsed.y || 0;
+                  return "₹" + formatINR(value);
+                }
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: function (value) {
+                  return "₹" + formatINR(value);
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function simulateNewDonation() {
+      const randomName = indianNames[Math.floor(Math.random() * indianNames.length)];
+      const randomCampaign = campaigns[Math.floor(Math.random() * campaigns.length)];
+      const amount = Math.floor(Math.random() * 3500) + 500;
+
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, "0");
+      const dd = String(today.getDate()).padStart(2, "0");
+      const dateStr = `${yyyy}-${mm}-${dd}`;
+
+      const newDonation = {
+        name: randomName,
+        amount,
+        date: dateStr,
+        campaign: randomCampaign,
+        status: "Completed"
+      };
+
+      donations.unshift(newDonation);
+
+      const currentMonthIndex = today.getMonth();
+      monthlyDonations[currentMonthIndex] += amount;
+      donationChart.data.datasets[0].data = monthlyDonations;
+      donationChart.update();
+
+      updateSummary();
+      renderTable();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initChart();
+      updateSummary();
+      renderTable();
+
+      document
+        .getElementById("simulate-btn")
+        .addEventListener("click", simulateNewDonation);
+    });
+  </script>
+</body>
+</html>
